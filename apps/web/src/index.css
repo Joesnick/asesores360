@@ -13,6 +13,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Keeps section headings visible below the sticky site header. */
+section[id] {
+  scroll-margin-top: 6.5rem;
+}
+
 @layer base {
   :root {
     /* C&G Brand Colors */
@@ -93,7 +98,21 @@ html {
   }
   
   .professional-card {
-    @apply bg-card rounded-xl border border-border shadow-sm hover:shadow-lg transition-all duration-300;
+    @apply bg-card rounded-xl border border-border shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300;
+  }
+
+  /* Animaciones de portada: solo transform/opacity para no afectar el rendimiento */
+  .anim-fade-up { animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .anim-ken-burns { animation: ken-burns 7s ease-out both; }
+  .reveal { opacity: 0; }
+  .reveal.is-visible { opacity: 1; animation: fade-up 0.7s ease-out backwards; }
+  .reveal.is-visible:nth-child(3n+2) { animation-delay: 120ms; }
+  .reveal.is-visible:nth-child(3n) { animation-delay: 240ms; }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  @keyframes ken-burns { from { transform: scale(1); } to { transform: scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .anim-fade-up, .anim-ken-burns { animation: none; }
+    .reveal, .reveal.is-visible { opacity: 1; animation: none; }
   }
   
   .btn-primary {

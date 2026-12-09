@@ -1,462 +1,53 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import useEmblaCarousel from 'embla-carousel-react';
+import Autoplay from 'embla-carousel-autoplay';
+import { Building2, CheckCircle2, ChevronLeft, ChevronRight, Image, Mail, MapPin, Navigation, Newspaper, Phone, UserRound } from 'lucide-react';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
-import ApplicationCard from '@/components/ApplicationCard.jsx';
-import { Card, CardContent } from '@/components/ui/card';
-import { 
-  ArrowRight, 
-  Zap, 
-  Calculator, 
-  TrendingUp, 
-  Scale, 
-  CheckCircle2, 
-  BarChart3, 
-  BadgeCheck, 
-  Quote,
-  FileDown,
-  FileCheck,
-  Globe,
-  Building2,
-  FileSpreadsheet,
-  Users,
-  ScrollText
-} from 'lucide-react';
 
-const WhatsAppIcon = ({ className }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className={className} fill="currentColor">
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-  </svg>
-);
+const whatsapp = 'https://wa.me/573133611965';
+// shortcut: fotos de ejemplo de Unsplash (licencia libre) para la vista previa; reemplazar por fotos reales antes de publicar.
+const slides = [
+  ['Dedique menos tiempo a las tareas manuales y', 'más tiempo al crecimiento de su empresa.', 'Foto 01 — Oficina, equipo o asesoría', undefined, 'https://images.unsplash.com/photo-1713947503588-8ff8196dc4a3?auto=format&fit=crop&w=1920&q=70'],
+  ['Tome decisiones con', 'claridad contable, tributaria y jurídica', 'Foto 02 — Asesoría profesional', 'en cada etapa de su negocio.', 'https://images.unsplash.com/photo-1787532378729-fe4241197405?auto=format&fit=crop&w=1920&q=70'],
+  ['Cuente con', 'respaldo profesional y tecnología', 'Foto 03 — Tecnología para su gestión', 'diseñados para simplificar su gestión diaria.', 'https://images.unsplash.com/photo-1713461983836-de0a45009424?auto=format&fit=crop&w=1920&q=70']
+];
+// shortcut: fotos de ejemplo de Unsplash (licencia libre); reemplazar por fotos propias si se desea.
+const services = [
+  ['Servicios contables', 'Servicios contables integrales bajo normas NIIF, con registros precisos y cumplimiento normativo en Colombia.', 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=800&q=70'],
+  ['Servicios legales', 'Asesoría tributaria y jurídica ante la DIAN y la UGPP, procedimientos administrativos, planeación patrimonial, sucesiones y trámites notariales.', 'https://images.unsplash.com/photo-1618771623063-6c3faa854a61?auto=format&fit=crop&w=800&q=70'],
+  ['Revisoría y auditoría', 'Revisoría fiscal y auditoría de procesos contables, financieros y tributarios para fortalecer el cumplimiento normativo y los controles de su empresa.', 'https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?auto=format&fit=crop&w=800&q=70'],
+  ['Servicios tecnológicos', 'Automatizamos sus procesos contables y tributarios con nuestras propias herramientas, para que su equipo se concentre en el análisis y la toma de decisiones.', 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=70']
+];
+const founderCredentials = [
+  'Tecnólogo en Sistemas - Especialista en automatización y soluciones tecnológicas',
+  'Contador Público - Experto en contabilidad y gestión financiera',
+  'Abogado experto en impuestos nacionales y territoriales - Especialista en Derecho Constitucional',
+  'Especialista en Revisoría Fiscal y Auditoría Forense - Garantía de cumplimiento normativo'
+];
+// Pausa al pasar el mouse; desactivado si el visitante pide reducir movimiento.
+const autoplay = [Autoplay({ delay: 6000, stopOnInteraction: false, stopOnMouseEnter: true, active: !(typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) })];
+const PhotoFrame = ({ label, dark = false }) => <div className={'relative flex min-h-72 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed p-8 text-center ' + (dark ? 'border-primary-foreground/30 bg-primary-foreground/10' : 'border-primary/30 bg-gradient-to-br from-primary/10 via-background to-accent/10')}><div><Image className={'mx-auto mb-4 h-10 w-10 ' + (dark ? 'text-accent' : 'text-primary/60')} /><p className={dark ? 'font-semibold text-white' : 'font-semibold text-primary'}>{label}</p><p className={dark ? 'mt-2 text-sm text-primary-foreground/75' : 'mt-2 text-sm text-muted-foreground'}>Espacio reservado para fotografía real</p></div></div>;
 
 const HomePage = () => {
-  const navigate = useNavigate();
-
-  const solutions = [{
-    title: 'Automatización Tecnológica',
-    description: 'Implementamos soluciones tecnológicas avanzadas que automatizan procesos contables y tributarios, permitiendo que tu equipo se enfoque en análisis estratégico y toma de decisiones.',
-    icon: Zap
-  }, {
-    title: 'Contabilidad',
-    description: 'Servicios contables integrales bajo normas NIIF, con herramientas especializadas para llevar registros precisos y cumplimiento normativo en Colombia.',
-    icon: Calculator
-  }, {
-    title: 'Tributación',
-    description: 'Asesoría tributaria especializada en impuestos, régimen simple, tributario especial, y cumplimiento con la DIAN para optimizar tu carga fiscal.',
-    icon: TrendingUp
-  }, {
-    title: 'Servicios Jurídicos Especializados',
-    description: 'Acompañamiento legal en temas tributarios, UGPP, procedimientos administrativos y fiscalización, con expertos en derecho tributario colombiano.',
-    icon: Scale
-  }, {
-    title: 'Derecho Civil y Notarial',
-    description: 'Servicios legales integrales incluyendo planeación patrimonial en vida, divorcios, sucesiones, compraventas y otros trámites notariales.',
-    icon: ScrollText
-  }, {
-    title: 'Revisoría Fiscal',
-    description: 'Servicios de revisoría fiscal para empresas obligadas a llevar contador público, garantizando el cumplimiento normativo y la integridad de los registros contables según la legislación colombiana.',
-    icon: CheckCircle2
-  }, {
-    title: 'Auditoría',
-    description: 'Auditorías integrales de procesos contables, financieros y tributarios para evaluar la efectividad de controles internos y proporcionar recomendaciones estratégicas para la mejora continua.',
-    icon: BarChart3
-  }];
-  
-  const defaultNequiPayment = {
-    number: '3158089726',
-    name: 'EDWIN CAICEDO CHAVARRO'
-  };
-
-  const applications = [
-    {
-      title: 'Extractor de Documentos Electrónicos',
-      description: 'Descarga masiva y automática de facturas electrónicas desde portales habilitados, con organización estructurada y generación de archivos planos.',
-      icon: FileDown,
-      path: '/aplicaciones',
-      comingSoon: false,
-      nequiPayment: defaultNequiPayment
-    }, 
-    {
-      title: 'Verificador de Eventos de Factura Electrónica',
-      description: 'Validación integral de eventos de factura electrónica tanto de ventas como de compras, con generación de reportes detallados en Excel.',
-      icon: FileCheck,
-      path: '/aplicaciones',
-      comingSoon: false,
-      nequiPayment: defaultNequiPayment
-    },
-    {
-      title: 'Registro de Eventos en Portal DIAN',
-      description: 'Automatización del registro de eventos directamente en el portal DIAN garantizando cumplimiento normativo y trazabilidad con respaldo documental.',
-      icon: Globe,
-      path: '/aplicaciones',
-      comingSoon: false,
-      nequiPayment: defaultNequiPayment
-    },
-    {
-      title: 'Registro de Eventos en Portal SIIGO',
-      description: 'Automatización del registro de eventos directamente en el portal SIIGO garantizando cumplimiento normativo y trazabilidad con respaldo documental.',
-      icon: Building2,
-      path: '/aplicaciones',
-      comingSoon: false,
-      nequiPayment: defaultNequiPayment
-    },
-    {
-      title: 'Generación de Formatos 1001, 2276 y Certificados de Ingresos para Empleados',
-      description: 'Genera automáticamente formatos de información exógena y certificados de ingresos, reduciendo al mínimo la intervención manual.',
-      icon: FileSpreadsheet,
-      path: '/aplicaciones',
-      comingSoon: false,
-      nequiPayment: defaultNequiPayment
-    },
-    {
-      title: 'Módulo de Nómina',
-      description: 'Módulos integrales para liquidación de nómina, contabilización y generación de formularios de impuestos, además de control de inventarios.',
-      icon: Users,
-      path: '/aplicaciones',
-      comingSoon: true,
-      upcomingModules: [
-        'Módulo Liquidación de Nómina con archivo plano para contabilizar',
-        'Módulo de Contabilización y generación de formularios nacionales y municipales de impuestos con archivos planos',
-        'Módulo Control de Inventario'
-      ]
-    }
-  ];
-  
-  const credentials = [
-    "Tecnólogo en Sistemas - Especialista en automatización y soluciones tecnológicas", 
-    "Contador Público - Experto en contabilidad y gestión financiera", 
-    "Abogado experto en impuestos nacionales y territoriales - Especialista en Derecho Constitucional", 
-    "Especialista en Revisoría Fiscal y Auditoría Forense - Garantía de cumplimiento normativo"
-  ];
-  
-  const handleAccess = path => {
-    navigate(path);
-  };
-  
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.15 }
-    }
-  };
-  
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-  };
-  
-  return (
-    <>
-      <Helmet>
-        <title>ASESORES360.COM.CO - Portal de Aplicaciones Contables y Jurídicas</title>
-        <meta name="description" content="Portal especializado de C&G - Grupo Contable y Jurídico S.A.S. Acceda a aplicaciones de facturación electrónica, gestión DIAN y servicios contables profesionales." />
-      </Helmet>
-
-      <div className="min-h-screen flex flex-col bg-background">
-        <Header />
-
-        <main className="flex-grow">
-          {/* Hero Section */}
-          <section className="hero-container">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08)_0,transparent_100%)] pointer-events-none" />
-            
-            <div className="container relative z-10 flex flex-col items-center">
-              <motion.h1 
-                initial={{ opacity: 0, scale: 0.95 }} 
-                animate={{ opacity: 1, scale: 1 }} 
-                transition={{ duration: 0.8, ease: "easeOut" }} 
-                className="hero-title text-balance animate-fade-in-scale"
-              >
-                Transforma tu tiempo: pasa de la ejecución manual a la visión estratégica.
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
-                className="text-4xl md:text-5xl font-bold text-center text-white pt-6 max-w-4xl mx-auto leading-tight"
-                style={{ textWrap: 'balance' }}
-              >
-                El mundo ya cambió. ¿Estás listo para el siguiente nivel?
-              </motion.p>
-            </div>
-          </section>
-
-          {/* Presentation Image & Tagline Section */}
-          <section className="py-24 bg-background border-b border-border/40">
-            <div className="container">
-              <div className="max-w-5xl mx-auto">
-                <motion.div 
-                  initial={{ opacity: 0, y: 30 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.7 }} 
-                  className="mb-16"
-                >
-                  <img src="https://horizons-cdn.hostinger.com/1375b6a5-2606-46a3-bb03-5e8c16a48b37/gemini_generated_image_lcm318lcm318lcm3-N3fr7.png" alt="C&G Grupo Contable y Jurídico - Soluciones Integrales" className="w-full h-auto rounded-2xl shadow-2xl border border-border/50" />
-                </motion.div>
-                
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.7, delay: 0.2 }} 
-                  className="text-center max-w-4xl mx-auto space-y-8"
-                >
-                  <div className="space-y-6 text-lg md:text-xl text-muted-foreground leading-relaxed">
-                    <p>
-                      Deja que nuestras aplicaciones hagan el trabajo pesado por ti. Libérate de horas de digitación y recupera ese tiempo para lo que realmente importa: analizar, decidir y crecer.
-                    </p>
-                  </div>
-                </motion.div>
-              </div>
-            </div>
-          </section>
-
-          {/* Soluciones Integrales Section */}
-          <section className="py-24 bg-muted/40">
-            <div className="container">
-              <div className="text-center mb-16">
-                <motion.h2 
-                  initial={{ opacity: 0, y: 20 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.5 }} 
-                  className="text-3xl md:text-4xl font-bold text-primary mb-6" 
-                  style={{ textWrap: 'balance' }}
-                >
-                  Soluciones Integrales para tu Negocio
-                </motion.h2>
-                
-                <motion.div 
-                  initial={{ opacity: 0, width: 0 }} 
-                  whileInView={{ opacity: 1, width: "80px" }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.5, delay: 0.2 }} 
-                  className="h-1 bg-accent mx-auto rounded-full mb-8" 
-                />
-
-                <motion.p 
-                  initial={{ opacity: 0, y: 20 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.5, delay: 0.3 }} 
-                  className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed"
-                >
-                  Respaldo profesional garantizado con todas las Soluciones Integrales para tu Negocio
-                </motion.p>
-              </div>
-
-              <motion.div 
-                variants={containerVariants} 
-                initial="hidden" 
-                whileInView="show" 
-                viewport={{ once: true }} 
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-              >
-                {solutions.map((solution, index) => {
-                  const Icon = solution.icon;
-                  return (
-                    <motion.div key={index} variants={itemVariants} className="group bg-card rounded-xl shadow-md hover:shadow-2xl border-t-4 border-primary hover:border-accent transition-all duration-300 hover:-translate-y-2 flex flex-col h-full overflow-hidden">
-                      <div className="p-8 flex flex-col h-full">
-                        <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-accent/10 transition-colors duration-300">
-                          <Icon className="w-7 h-7 text-primary group-hover:text-accent transition-colors duration-300" />
-                        </div>
-                        <h3 className="text-xl font-bold text-foreground mb-4 leading-snug group-hover:text-primary transition-colors">
-                          {solution.title}
-                        </h3>
-                        <p className="text-muted-foreground leading-relaxed flex-grow">
-                          {solution.description}
-                        </p>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
-            </div>
-          </section>
-
-          {/* Acerca del Fundador Section */}
-          <section className="py-24 bg-primary/[0.02] border-y border-border/30 overflow-hidden">
-            <div className="container max-w-4xl mx-auto">
-              <div className="text-center mb-12">
-                <motion.p 
-                  initial={{ opacity: 0, y: 20 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.5 }} 
-                  className="text-sm font-bold tracking-widest text-accent uppercase mb-3"
-                >
-                  Acerca del Fundador
-                </motion.p>
-                <motion.h2 
-                  initial={{ opacity: 0, y: 20 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.5, delay: 0.1 }} 
-                  className="text-3xl md:text-4xl font-bold text-primary mb-3" 
-                  style={{ textWrap: 'balance' }}
-                >
-                  EDWIN CAICEDO CHAVARRO
-                </motion.h2>
-                <motion.p 
-                  initial={{ opacity: 0, y: 20 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.5, delay: 0.2 }} 
-                  className="text-lg md:text-xl text-muted-foreground font-medium"
-                >
-                  Fundador - Asesores360.com.co & Grupo Contable y Jurídico C&G S.A.S.
-                </motion.p>
-                
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.9 }} 
-                  whileInView={{ opacity: 1, scale: 1 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.5, delay: 0.3 }} 
-                  className="mt-6"
-                >
-                  <span className="inline-flex items-center px-4 py-2 rounded-full bg-accent text-accent-foreground font-semibold text-sm shadow-sm">
-                    20 años de experiencia
-                  </span>
-                </motion.div>
-              </div>
-
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }} 
-                whileInView={{ opacity: 1, y: 0 }} 
-                viewport={{ once: true }} 
-                transition={{ duration: 0.7, delay: 0.4 }} 
-                className="space-y-12"
-              >
-                {/* Credentials Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {credentials.map((cred, idx) => (
-                    <Card key={idx} className="group border border-border/60 shadow-sm hover:shadow-md transition-all duration-300 bg-card/50 hover:bg-card">
-                      <CardContent className="p-5 flex items-start gap-4 h-full">
-                        <div className="mt-0.5 shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300 text-primary">
-                          <BadgeCheck className="w-4 h-4" />
-                        </div>
-                        <p className="text-sm font-medium text-foreground leading-snug">
-                          {cred}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-
-                {/* Mission Statement */}
-                <div className="relative p-8 md:p-12 rounded-2xl bg-primary text-primary-foreground shadow-xl overflow-hidden text-center">
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary-foreground/5 pointer-events-none">
-                    <Quote className="w-48 h-48" />
-                  </div>
-                  <p className="relative z-10 text-xl md:text-2xl font-medium italic leading-relaxed text-primary-foreground/95 max-w-3xl mx-auto">
-                    "Con más de 20 años de experiencia, combino expertise técnico y profesional para transformar la gestión empresarial. Mi misión es liberar a contadores y empresarios del trabajo manual repetitivo, permitiéndoles enfocarse en decisiones estratégicas que hagan crecer sus negocios."
-                  </p>
-                </div>
-              </motion.div>
-            </div>
-          </section>
-
-          {/* Applications Section */}
-          <section className="py-24 bg-background">
-            <div className="container">
-              <div className="text-center mb-16">
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.5 }}
-                >
-                  <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4 leading-tight" style={{ textWrap: 'balance' }}>
-                    Nuestras Aplicaciones
-                  </h2>
-                  <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                    Herramientas especializadas desarrolladas para optimizar la gestión contable y procesos DIAN
-                  </p>
-                </motion.div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-                {applications.map((app, index) => (
-                  <motion.div 
-                    key={app.title} 
-                    initial={{ opacity: 0, y: 20 }} 
-                    whileInView={{ opacity: 1, y: 0 }} 
-                    viewport={{ once: true }} 
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                  >
-                    <ApplicationCard 
-                      title={app.title} 
-                      description={app.description} 
-                      icon={app.icon}
-                      comingSoon={app.comingSoon}
-                      nequiPayment={app.nequiPayment}
-                      upcomingModules={app.upcomingModules}
-                      onAccess={() => handleAccess(app.path)} 
-                    />
-                  </motion.div>
-                ))}
-              </div>
-
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }} 
-                whileInView={{ opacity: 1, y: 0 }} 
-                viewport={{ once: true }} 
-                transition={{ duration: 0.5, delay: 0.3 }} 
-                className="text-center mt-12"
-              >
-                <button 
-                  onClick={() => navigate('/aplicaciones')} 
-                  className="inline-flex items-center gap-2 text-primary hover:text-accent font-medium transition-colors duration-200 group"
-                >
-                  Ver todas las aplicaciones
-                  <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
-                </button>
-              </motion.div>
-            </div>
-          </section>
-
-          {/* Expertise & Contact Section */}
-          <section className="py-24 bg-primary text-primary-foreground relative overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.08)_0,transparent_60%)] pointer-events-none" />
-            <div className="container relative z-10">
-              <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  transition={{ duration: 0.5 }}
-                >
-                  <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ textWrap: 'balance' }}>
-                    Respaldo Profesional Garantizado
-                  </h2>
-                  <p className="text-lg md:text-xl text-primary-foreground/90 leading-relaxed max-w-3xl mx-auto mb-12">
-                    Nuestras soluciones tecnológicas están respaldadas por la sólida experiencia de C&G - Grupo Contable y Jurídico S.A.S. en contabilidad, impuestos, normas NIIF y gestión UGPP.
-                  </p>
-                  
-                  <a 
-                    href="https://wa.me/573133611965"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-whatsapp shadow-lg shadow-[#25D366]/20 mx-auto"
-                  >
-                    <WhatsAppIcon className="w-6 h-6" />
-                    <span className="text-lg">Contactar a un Asesor</span>
-                  </a>
-                </motion.div>
-              </div>
-            </div>
-          </section>
-        </main>
-
-        <Footer />
-      </div>
-    </>
-  );
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, autoplay);
+  const [selected, setSelected] = useState(0);
+  const onSelect = useCallback(() => emblaApi && setSelected(emblaApi.selectedScrollSnap()), [emblaApi]);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); observer.unobserve(e.target); } }), { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => { if (!emblaApi) return undefined; onSelect(); emblaApi.on('select', onSelect); return () => emblaApi.off('select', onSelect); }, [emblaApi, onSelect]);
+  return <><Helmet><title>ASESORES360.COM.CO | Servicios contables, jurídicos y tecnología</title><meta name="description" content="C&G Grupo Contable y Jurídico S.A.S.: asesoría profesional y soluciones tecnológicas para su gestión contable y tributaria." /></Helmet><div className="min-h-screen bg-background"><Header /><main>
+    <section id="inicio" className="relative text-primary-foreground"><div className="overflow-hidden" ref={emblaRef}><div className="flex">{slides.map(([lead, highlight, photo, tail, image], i) => <div key={photo} className="relative min-w-0 flex-[0_0_100%]"><img src={image} alt={photo} loading={i === 0 ? 'eager' : 'lazy'} className={'absolute inset-0 h-full w-full object-cover ' + (selected === i ? 'anim-ken-burns' : '')} /><div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/85 to-primary/10" /><div className="container relative flex min-h-[60vh] items-center py-16 md:min-h-[78vh]"><div className="max-w-2xl md:px-12"><h1 className={(selected === i ? 'anim-fade-up ' : 'opacity-0 ') + "font-['Playfair_Display'] text-3xl font-normal leading-snug md:text-5xl"}>{lead} <strong className="font-bold text-white">{highlight}</strong> {tail}</h1></div></div></div>)}</div></div><button type="button" onClick={() => emblaApi?.scrollPrev()} aria-label="Diapositiva anterior" className="absolute left-2 top-1/2 hidden -translate-y-1/2 p-2 text-white/80 hover:text-white md:block"><ChevronLeft className="h-12 w-12" /></button><button type="button" onClick={() => emblaApi?.scrollNext()} aria-label="Diapositiva siguiente" className="absolute right-2 top-1/2 hidden -translate-y-1/2 p-2 text-white/80 hover:text-white md:block"><ChevronRight className="h-12 w-12" /></button><div className="absolute bottom-6 left-0 right-0 flex justify-center gap-3">{slides.map((slide, i) => <button key={slide[2]} type="button" onClick={() => emblaApi?.scrollTo(i)} aria-label={'Ir a la diapositiva ' + (i + 1)} className={'h-2.5 rounded-full ' + (selected === i ? 'w-8 bg-accent' : 'w-2.5 bg-white/50')} />)}</div></section>
+    <section id="sobre-nosotros" className="py-20 md:py-28"><div className="container grid items-center gap-12 lg:grid-cols-2"><PhotoFrame label="Foto del equipo en la oficina" /><div><p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-accent">Sobre nosotros</p><h2 className="mb-6 text-3xl font-bold text-primary md:text-4xl">Experiencia profesional para una gestión más clara</h2><div className="space-y-5 text-lg leading-relaxed text-muted-foreground"><p><strong className="text-foreground">C&G – Grupo Contable y Jurídico S.A.S.</strong> es la firma que respalda a <strong className="text-foreground">ASESORES360.COM.CO</strong>, integrando asesoría en contabilidad, impuestos, normas NIIF, gestión UGPP, revisoría fiscal, auditoría y servicios jurídicos especializados.</p><p>Combinamos el acompañamiento profesional con aplicaciones tecnológicas propias para automatizar procesos contables y tributarios, liberando a su equipo de la digitación manual para que pueda enfocarse en analizar y tomar decisiones estratégicas.</p></div></div></div></section>
+    <section id="servicios" className="border-y border-border bg-muted/35 py-20 md:py-28"><div className="container"><div className="reveal mx-auto mb-14 max-w-3xl text-center"><p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-accent">Servicios</p><h2 className="text-3xl font-bold text-primary md:text-4xl">Soluciones para su negocio</h2><p className="mt-5 text-muted-foreground">Acompañamiento especializado para las decisiones y obligaciones de su empresa.</p></div><div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">{services.map(([title, description, image]) => <article key={title} className="reveal professional-card flex flex-col overflow-hidden text-center"><img src={image} alt={title} loading="lazy" className="h-44 w-full object-cover" /><div className="flex flex-grow flex-col p-6"><h3 className="mb-3 text-xl font-bold text-primary">{title}</h3><p className="text-muted-foreground">{description}</p></div></article>)}</div></div></section>
+    <section id="equipo" className="py-20 md:py-28"><div className="container"><div className="reveal mx-auto mb-14 max-w-3xl text-center"><p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-accent">Equipo de trabajo</p><h2 className="text-3xl font-bold text-primary md:text-4xl">Profesionales a su servicio</h2></div><div className="reveal mb-20 grid items-center gap-10 lg:grid-cols-2"><PhotoFrame label="Foto de Edwin Caicedo Chavarro" /><div><p className="mb-2 text-sm font-bold uppercase tracking-[0.16em] text-accent">Fundador y representante legal</p><h3 className="text-3xl font-bold text-primary md:text-4xl">Edwin Caicedo Chavarro</h3><p className="mt-3 text-lg text-muted-foreground">Fundador de Asesores360.com.co y representante legal de C&G – Grupo Contable y Jurídico S.A.S.</p><span className="mt-5 inline-block rounded-full bg-accent px-5 py-2 text-sm font-bold text-accent-foreground">20 años de experiencia</span><ul className="mt-8 space-y-4">{founderCredentials.map((credential) => <li key={credential} className="flex gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><span className="text-foreground">{credential}</span></li>)}</ul></div></div><h3 className="reveal mb-10 text-center text-2xl font-bold text-foreground">Equipo de profesionales</h3><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{[1, 2, 3, 4].map((number) => <article key={number} className="reveal professional-card p-6 text-center"><div className="mx-auto mb-5 flex h-32 w-32 items-center justify-center rounded-full bg-primary/5 ring-4 ring-primary/10"><UserRound className="h-12 w-12 text-primary/50" /></div><p className="font-bold uppercase tracking-wide text-primary">Nombre del profesional</p><p className="mt-2 text-sm text-muted-foreground">Cargo y especialización</p></article>)}</div></div></section>
+    <section id="clientes" className="border-y border-border bg-muted/35 py-20 md:py-28"><div className="container"><div className="reveal mx-auto mb-14 max-w-3xl text-center"><p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-accent">Clientes</p><h2 className="text-3xl font-bold text-primary md:text-4xl">Espacio para marcas que confían en nosotros</h2><p className="mt-5 text-muted-foreground">Los logotipos se publicarán únicamente con la autorización de cada empresa.</p></div><div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-6">{[1, 2, 3, 4, 5, 6].map((number) => <div key={number} className="reveal flex h-28 items-center justify-center rounded-xl border-2 border-dashed border-primary/20 bg-background p-4 text-center"><div><Building2 className="mx-auto mb-2 h-6 w-6 text-primary/45" /><p className="text-sm font-medium text-muted-foreground">Logo de cliente {String(number).padStart(2, '0')}</p></div></div>)}</div></div></section>
+    <section id="publicaciones" className="py-20 md:py-28"><div className="container"><div className="reveal mx-auto mb-14 max-w-3xl text-center"><p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-accent">Publicaciones</p><h2 className="text-3xl font-bold text-primary md:text-4xl">Conocimiento para su gestión</h2><p className="mt-5 text-muted-foreground">Noticias contables y jurídicas, y temas de tecnología e inteligencia artificial aplicados a la gestión de su empresa.</p></div><div className="grid gap-6 md:grid-cols-3">{['Noticias contables', 'Noticias jurídicas', 'Tecnología e IA'].map((category) => <article key={category} className="reveal professional-card overflow-hidden"><div className="flex aspect-video items-center justify-center bg-primary/5"><Newspaper className="h-10 w-10 text-primary/40" /></div><div className="p-7"><p className="mb-3 text-sm font-bold uppercase tracking-[0.14em] text-accent">{category}</p><h3 className="mb-3 text-xl font-bold">Próxima publicación</h3><p className="text-muted-foreground">Contenido reservado para material editorial real y revisado por el equipo.</p></div></article>)}</div></div></section>
+    <section id="contacto" className="border-t border-border bg-muted/35 py-20 md:py-28"><div className="container"><div className="reveal mx-auto mb-14 max-w-3xl text-center"><p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-accent">Contacto</p><h2 className="text-3xl font-bold text-primary md:text-4xl">Estamos listos para hablar con usted</h2></div><div className="grid gap-8 lg:grid-cols-2"><div className="order-1 rounded-2xl bg-primary p-8 text-primary-foreground shadow-lg lg:order-2 lg:p-10"><p className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-accent">Hablemos por WhatsApp</p><h3 className="mb-5 text-3xl font-bold">Atención directa de un asesor</h3><p className="mb-8 leading-relaxed text-primary-foreground/85">Cuéntenos cómo podemos acompañar a su empresa. Le responderemos por el canal que le resulte más cómodo.</p><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-whatsapp mb-8 w-full sm:w-auto">Escribir por WhatsApp</a><div className="space-y-4 border-t border-primary-foreground/20 pt-6 text-sm"><a href="tel:3133611965" className="flex items-center gap-3 hover:text-accent"><Phone className="h-5 w-5 text-accent" /><span>+57 313 361 1965</span></a><a href="mailto:contacto@asesores360.com.co" className="flex items-center gap-3 break-all hover:text-accent"><Mail className="h-5 w-5 shrink-0 text-accent" /><span>contacto@asesores360.com.co</span></a></div></div><div className="order-2 overflow-hidden rounded-2xl border border-border bg-card shadow-lg lg:order-1"><iframe title="Ubicación de C&G Grupo Contable y Jurídico en Neiva" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d996.1517077231088!2d-75.28963653045126!3d2.9287970998154975!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3b7463542136e5%3A0xceaf0f89a3c72e4f!2sCl.%2010%20%235-48%2C%20Neiva%2C%20Huila!5e0!3m2!1ses!2sco!4v1796148040152!5m2!1ses!2sco" className="h-80 w-full border-0" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /><div className="p-6"><div className="flex gap-3"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-accent" /><div><h3 className="font-bold text-foreground">Visite nuestra oficina</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Calle 10 n.º 5-48, oficina 203, Neiva, Huila, Colombia</p></div></div><a href="https://maps.app.goo.gl/VqpUqorbhTQCiKrs6" target="_blank" rel="noopener noreferrer" className="btn-primary mt-6 inline-flex items-center gap-2"><Navigation className="h-4 w-4" />Cómo llegar</a></div></div></div></div></section>
+  </main><Footer /></div></>;
 };
-
 export default HomePage;
