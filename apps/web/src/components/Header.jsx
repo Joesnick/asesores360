@@ -15,7 +15,7 @@ const navLinks = [
   { name: 'Sobre nosotros', hash: '#sobre-nosotros' },
   { name: 'Servicios', hash: '#servicios' },
   { name: 'Equipo de trabajo', hash: '#equipo' },
-  { name: 'Clientes', hash: '#clientes' },
+  // { name: 'Clientes', hash: '#clientes' }, // oculto mientras no haya logos autorizados
   { name: 'Publicaciones', hash: '#publicaciones' },
   { name: 'Contacto', hash: '#contacto' }
 ];
