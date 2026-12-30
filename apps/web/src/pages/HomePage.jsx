@@ -32,8 +32,8 @@ const autoplay = [Autoplay({ delay: 6000, stopOnInteraction: false, stopOnMouseE
 const aboutImage = 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1200&q=70';
 // Nombres completos de Leidy y Ana pendientes; sin fotos hasta tener retratos reales.
 const team = [
-  ['LK', 'Leidy Katerine', 'Contadora pública y revisora fiscal'],
-  ['AV', 'Ana Valderrama', 'Contadora pública, especialista en Régimen Simple de Tributación'],
+  ['LC', 'Leidy Katherine Caicedo Trujillo', 'Contadora pública y revisora fiscal'],
+  ['AV', 'Ana Elena Valderrama Cuellar', 'Contadora pública, especialista en Régimen Simple de Tributación'],
   ['JC', 'José Esteban Córdoba Díaz', 'Ingeniero y desarrollador de software']
 ];
 const allies = [
